@@ -14,6 +14,8 @@ def get_llm():
         model=config.GROQ_MODEL,
         api_key=config.GROQ_API_KEY,
         temperature=config.TEMPERATURE,
+        max_retries=6,
+        reasoning_effort="low",  # for gpt-oss models
     )
 
 
