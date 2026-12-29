@@ -1,0 +1,5 @@
+Backend Engineer
+We need an engineer with 3+ years of experience.
+Required: Python, Django or FastAPI, PostgreSQL, REST APIs, Docker.
+Preferred: AWS, Redis, CI/CD, Kubernetes.
+Responsibilities: design and build scalable APIs, optimize database queries, mentor juniors.

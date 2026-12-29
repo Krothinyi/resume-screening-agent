@@ -1,0 +1,7 @@
+Rahul Sharma
+Senior Python Developer, 6 years experience
+Skills: Python, Django, FastAPI, Postgres, Redis, Docker, AWS, REST APIs, Git
+Experience:
+- Senior Developer, Acme Tech (2021-present): built Django REST APIs serving 2M users, tuned Postgres queries, mentored 3 juniors.
+- Developer, Beta Soft (2018-2021): built microservices with FastAPI and Docker.
+Education: B.Tech Computer Science
