@@ -18,5 +18,8 @@ def get_llm():
 
 
 def structured(schema, system: str, user: str):
-    llm = get_llm().with_structured_output(schema)
+    kwargs = {}
+    if config.LLM_PROVIDER == "groq":
+        kwargs = {"method": "json_schema", "strict": True}
+    llm = get_llm().with_structured_output(schema, **kwargs)
     return llm.invoke([("system", system), ("human", user)])
