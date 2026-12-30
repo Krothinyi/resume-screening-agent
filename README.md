@@ -4,6 +4,8 @@ An AI-powered resume screening application built with **LangGraph, Python, and S
 
 The application supports multiple job roles within a single job description and allows recruiters to review uncertain or borderline candidate assessments before making a final decision.
 
+try the app link : https://resume-screening-agent-5eurg5bpe9vbsv2amztjhe.streamlit.app/
+
 ## Key Features
 
 - **Automated Resume Parsing:** Extracts candidate information, education, employment history, technologies, and responsibilities from resumes.
