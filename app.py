@@ -91,7 +91,7 @@ if st.button("Analyze Job Description"):
 
             else:
                 st.session_state.job_options = roles
-                st.session_state.analyzed_jd = jd
+                st.session_state.analyzed_jd = jd.strip()
 
                 st.success(f"Identified {len(roles)} job roles.")
 
@@ -152,7 +152,7 @@ if st.button(
         st.warning("Paste a job description.")
         st.stop()
 
-    if jd.strip() != st.session_state.analyzed_jd:
+    if jd.strip() != st.session_state.analyzed_jd.strip():
         st.warning("Job description changed. Please analyze it again.")
         st.stop()
 
