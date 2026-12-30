@@ -1,0 +1,55 @@
+OpenWorldX
+
+OpenWorldX, a venture of Harinath Mechtech Innovation Pvt Ltd | openworldx.com Page 1
+OpenWorldX is Hiring
+20+ open roles • Freshers welcome • All branches eligible
+Location: Remote only
+
+About OpenWorldX
+OpenWorldX is a venture of Harinath Mechtech Innovation Pvt Ltd and a premium talent network that
+connects exceptional professionals with meaningful opportunities. Alongside our talent network, we work with
+leading AI labs to provide expert human support for model development, evaluation and deployment. We are
+a fast-moving team that values strong engineering, ownership and curiosity. If you want to build products that
+ship to real users from day one, this is the place.
+Open Positions
+
+AI Engineer
+
+Full-time. Up to 20 LPA CTC. Build and integrate LLM-driven features,
+agentic workflows and intelligent matching systems.
+Skills: Python, LLM APIs, LangGraph or similar agent frameworks, RAG
+pipelines, prompt engineering.
+
+Backend Engineer
+
+Full-time. Up to 20 LPA CTC. Design and scale robust APIs and services
+using Python / Django and modern data stores.
+Skills: Python, Django or FastAPI, REST APIs, SQL, microservices, basic
+system design.
+
+Forward Deployed
+Engineer (FDE)
+
+Full-time. Up to 20 LPA CTC. Work closely with customers to deploy,
+customise and solve real problems in the field.
+Skills: Python or JavaScript, strong problem solving, client communication,
+deployment and debugging.
+
+Summer Internship
+
+Internship. Stipend of INR 70,000 per month. A hands-on internship for
+students to work on live product features alongside the core team.
+Skills: Any one of Python, Kotlin, SQL or C++, plus a willingness to learn
+quickly.
+
+Who We Are Looking For
+• Freshers and early-career candidates with strong technical skills and a drive to learn
+• Full-time roles offer compensation of up to 20 LPA CTC; the summer internship offers a stipend of INR
+70,000 per month
+• Candidates from all engineering and related branches are eligible
+• Hands-on builders with projects, internships or competitive programming experience (a plus)
+• Clear communicators who take ownership and move fast
+
+OpenWorldX
+
+OpenWorldX, a venture of Harinath Mechtech Innovation Pvt Ltd | openworldx.com
