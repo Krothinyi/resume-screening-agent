@@ -1,178 +1,300 @@
-# AI Resume Screening Agent
+# AI-Powered Resume Screening Agent
 
-An LLM-powered screening assistant built with **LangGraph**. It reads resumes, extracts skills, compares them with a job description, scores each candidate, and explains every decision.
+An AI-powered resume screening application built with **LangGraph, Python, and Streamlit** that evaluates candidates against job descriptions using structured information extraction, evidence-based skill matching, experience evaluation, and human-in-the-loop decision-making.
 
-**Live Demo:** https://resume-screening-agent-5eurg5bpe9vbsv2amztjhe.streamlit.app/
+The application supports multiple job roles within a single job description and allows recruiters to review uncertain or borderline candidate assessments before making a final decision.
 
----
+## Key Features
 
-## Features
+- **Automated Resume Parsing:** Extracts candidate information, education, employment history, technologies, and responsibilities from resumes.
+- **Multi-Role Job Description Analysis:** Identifies multiple positions in a job description and extracts requirements independently.
+- **Role-Based Candidate Screening:** Allows recruiters to select a specific position before screening candidates.
+- **Parallel Workflow Execution:** Uses LangGraph to execute independent resume and job analysis tasks concurrently.
+- **Evidence-Based Skill Matching:** Matches candidate skills against job requirements and verifies supporting evidence against the original resume.
+- **Experience Evaluation:** Evaluates total and relevant professional experience against job requirements.
+- **Weighted Candidate Scoring:** Calculates final candidate scores using deterministic Python logic.
+- **Human-in-the-Loop:** Pauses the workflow when recruiter intervention is required and allows recruiters to approve or reject candidates.
+- **Structured LLM Outputs:** Uses Pydantic schemas to maintain consistent extraction and evaluation results.
+- **Interactive Dashboard:** Provides candidate rankings, screening results, assessment breakdowns, and recruiter review controls.
 
-- Upload one or more resumes (PDF, DOCX or TXT) and paste a job description
-- Semantic skill matching (for example, "Postgres" is matched with "PostgreSQL")
-- Separate evaluation of skills and experience
-- A match score, recommendation and plain-language reasoning for each candidate
-- Candidate ranking when several resumes are screened together
-- Human-review flag for borderline or low-confidence cases
-- Web interface (Streamlit) and command-line interface
-- Choice of LLM provider: Groq or Google Gemini
+## Technology Stack
 
-## How It Works
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Workflow Orchestration | LangGraph |
+| LLM Integration | LangChain |
+| LLM Providers | Google Gemini / Groq |
+| Data Validation | Pydantic |
+| User Interface | Streamlit |
+| Document Processing | PDF extraction utilities |
+| Version Control | Git, GitHub |
 
-The workflow is a LangGraph state graph of six nodes. Independent steps run in parallel, and dependent steps wait for their inputs.
+## System Architecture
+
+The application uses a graph-based workflow where independent tasks execute in parallel before their results are combined for candidate evaluation.
 
 ```mermaid
 flowchart TD
-    IN([Resume and Job Description]) --> RP[Resume Parser]
-    IN --> SE[Skill Extractor]
-    IN --> JA[Job Analyzer]
-    SE --> SM[Skills Matcher]
-    JA --> SM
-    RP --> EE[Experience Evaluator]
-    JA --> EE
-    SM --> DS[Decision Synthesizer]
-    EE --> DS
-    DS --> OUT([Score, Recommendation, Reasoning])
+    A[Resume + Job Description] --> B{LangGraph Workflow}
+
+    B --> C[Resume Parser]
+    B --> D[Skill Extractor]
+    B --> E[Job Analyzer]
+
+    C --> F[Experience Evaluator]
+    E --> F
+
+    D --> G[Skills Matcher]
+    E --> G
+
+    F --> H[Decision Synthesizer]
+    G --> H
+
+    H --> I{Human Review Required?}
+
+    I -->|Yes| J[Recruiter Review]
+    I -->|No| K[Screening Complete]
+
+    J --> L{Recruiter Decision}
+    L -->|Approve| K
+    L -->|Reject| M[Candidate Rejected]
+
+    K --> N[Final Screening Result]
+    M --> N
 ```
 
-| Node | Responsibility |
-|------|----------------|
-| Resume Parser | Extracts name, summary, years of experience, education and roles |
-| Skill Extractor | Identifies technical skills, tools and soft skills |
-| Job Analyzer | Separates required skills, preferred skills, minimum experience and responsibilities |
-| Skills Matcher | Matches candidate skills against the job and produces a skill score |
-| Experience Evaluator | Scores experience relevance and lists strengths and gaps |
-| Decision Synthesizer | Combines the scores, assigns a recommendation and writes the reasoning |
+## Screening Workflow
 
-Every LLM response is validated against a Pydantic schema, so each node passes structured data to the next.
+### 1. Resume and Job Description Input
 
-## Scoring Logic
+Recruiters upload multiple candidate resumes and provide a job description through the Streamlit interface.
 
-```
-Match Score = 0.65 × Skill Score + 0.35 × Experience Score
-```
+### 2. Job Role Identification
 
-| Match Score | Recommendation |
-|-------------|----------------|
-| 70% and above | Proceed to interview |
-| 40% to below 70% | Borderline - recruiter review recommended |
-| Below 40% | Do not proceed |
+The application identifies distinct positions in the job description and extracts role-specific requirements, including:
 
-A candidate is flagged for human review if the score falls in the borderline range or the model's self-reported confidence is below 60%.
+- Required skills
+- Preferred skills
+- Minimum experience
+- Job responsibilities
 
-## Tech Stack
+Recruiters select the position they want to screen candidates against.
 
-- **Orchestration:** LangGraph
-- **LLM integration:** LangChain (Groq, Google Gemini)
-- **Data validation:** Pydantic
-- **Document parsing:** pypdf, python-docx
-- **Interface:** Streamlit
+### 3. Parallel Resume Analysis
+
+LangGraph executes independent processing nodes:
+
+- **Resume Parser:** Extracts candidate profile and employment information.
+- **Skill Extractor:** Identifies technical skills, tools, and soft skills.
+- **Job Analyzer:** Extracts job requirements.
+
+### 4. Candidate Evaluation
+
+The extracted information is passed to two evaluation nodes:
+
+- **Skills Matcher:** Matches candidate skills against required and preferred job skills using supporting resume evidence.
+- **Experience Evaluator:** Evaluates candidate experience and its relevance to the selected position.
+
+### 5. Candidate Scoring
+
+The final score is calculated using a weighted combination of skill and experience scores.
+
+\[
+\text{Final Score} =
+(W_s \times S_s) + (W_e \times S_e)
+\]
+
+Where:
+
+- \(W_s\) = Skill weight
+- \(S_s\) = Skill score
+- \(W_e\) = Experience weight
+- \(S_e\) = Experience score
+
+The current configuration uses:
+
+- Skill weight: 65%
+- Experience weight: 35%
+
+The scoring calculation is performed using Python rather than delegated to the LLM.
+
+### 6. Human-in-the-Loop Review
+
+The workflow uses LangGraph conditional edges and interrupts to determine whether recruiter intervention is required.
+
+Recruiter review can be triggered by:
+
+- Missing required skills
+- Borderline candidate scores
+- Uncertain experience evaluation
+- Low assessment confidence
+
+The workflow pauses until the recruiter approves or rejects the candidate.
 
 ## Project Structure
 
-```
+```text
 resume-screening-agent/
-├── app.py                  # Streamlit web app
-├── run.py                  # Command-line interface
+│
+├── app.py
+├── run.py
 ├── requirements.txt
-├── .env.example            # Environment variable template
-├── sample_data/            # Sample resume and job description
-└── src/
-    ├── agents.py           # Graph state and node functions
-    ├── workflow.py         # LangGraph definition
-    ├── models.py           # Pydantic schemas
-    ├── llm.py              # LLM provider setup
-    ├── document_parser.py  # PDF, DOCX and TXT text extraction
-    └── config.py           # Settings, weights and thresholds
+├── README.md
+│
+├── src/
+│   ├── __init__.py
+│   ├── agents.py
+│   ├── config.py
+│   ├── document_parser.py
+│   ├── llm.py
+│   ├── models.py
+│   └── workflow.py
+│
+├── test/
+│   ├── sample_jd.txt
+│   ├── test_evidence.py
+│   ├── test_experience.py
+│   ├── test_job_roles.py
+│   ├── test_prompt_injection.py
+│   ├── test_relevance.py
+│   ├── test_resume_injection.py
+│   ├── test_workflow.py
+│   └── verify_evidence.py
+│
+└── .gitignore
 ```
 
-## Getting Started
+## Installation and Setup
 
 ### Prerequisites
 
-- Python 3.10 or newer
-- An API key for [Groq](https://console.groq.com/keys) or [Google Gemini](https://aistudio.google.com/apikey)
+- Python 3.10 or later
+- Git
+- Gemini or Groq API key
 
-### Installation
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/resume-screening-agent.git
+git clone https://github.com/Krothinyi/resume-screening-agent.git
+
 cd resume-screening-agent
+```
 
+### 2. Create a virtual environment
+
+```bash
 python -m venv venv
-venv\Scripts\activate          # Windows
-source venv/bin/activate       # macOS / Linux
+```
 
+Activate it on Windows:
+
+```powershell
+venv\Scripts\Activate.ps1
+```
+
+On Linux/macOS:
+
+```bash
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-### Configuration
+### 4. Configure environment variables
 
-Create your environment file and add your API key:
+Create a `.env` file in the project root.
 
-```bash
-copy .env.example .env         # Windows
-cp .env.example .env           # macOS / Linux
+For Google Gemini:
+
+```env
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `LLM_PROVIDER` | `groq` or `gemini` | `groq` |
-| `GROQ_API_KEY` | Required when using Groq | |
-| `GROQ_MODEL` | Groq model ID | `openai/gpt-oss-120b` |
-| `GEMINI_API_KEY` | Required when using Gemini | |
-| `GEMINI_MODEL` | Gemini model ID | `gemini-3.8-flash` |
-| `TEMPERATURE` | Sampling temperature (some models ignore it) | `0.2` |
-| `CONFIDENCE_THRESHOLD_LOW` | Confidence below this triggers human review | `0.6` |
-| `AMBIGUOUS_LOW` | Lower bound of the borderline range | `0.4` |
-| `AMBIGUOUS_HIGH` | Upper bound of the borderline range | `0.7` |
+For Groq:
 
-Model availability changes over time. If a request fails with a "model not found" error, set a currently supported model ID.
+```env
+LLM_PROVIDER=groq
+GROQ_API_KEY=your_groq_api_key
+```
 
-## Usage
+Check `src/config.py` for the model names and any additional configuration required by your installation.
 
-### Web app
+**Never commit your `.env` file or API keys to GitHub.**
+
+### 5. Run the application
 
 ```bash
 streamlit run app.py
 ```
 
-Upload the resumes, paste the job description and click **Screen candidates**.
+Open the local Streamlit URL displayed in your terminal.
 
-### Command line
+## Testing
+
+The project includes tests for individual components and workflow behaviour.
+
+Run individual tests:
 
 ```bash
-python run.py --resume sample_data/resumes/senior_python_dev.txt \
-              --job-file sample_data/job_descriptions/backend_engineer.txt \
-              --json
+python -m pytest test/
 ```
 
-On Windows, write the command on a single line. Omit `--json` for a short text summary.
+Or execute individual test files:
 
-## Deployment (Streamlit Community Cloud)
-
-1. Push the repository to GitHub. Do not commit your `.env` file.
-2. Create a new app at [share.streamlit.io](https://share.streamlit.io) and set the main file to `app.py`.
-3. Add your settings under **Secrets**:
-
-```toml
-LLM_PROVIDER = "groq"
-GROQ_API_KEY = "your_key_here"
-GROQ_MODEL = "openai/gpt-oss-120b"
+```bash
+python test/test_job_roles.py
+python test/test_experience.py
+python test/test_evidence.py
+python test/test_prompt_injection.py
+python test/test_resume_injection.py
+python test/test_workflow.py
 ```
 
-## Limitations
+Some tests call the configured LLM provider and therefore require valid API credentials.
 
-- Scanned or image-only PDFs are not supported (no OCR).
-- Text inside DOCX tables, headers and footers is not read.
-- Only the first 12,000 characters of a resume and 8,000 of a job description are analyzed.
-- Resumes are processed one at a time, with six LLM calls per resume.
-- Scores are LLM judgments and may vary between runs.
+## LangGraph Concepts Demonstrated
 
-## Responsible Use
+This project demonstrates practical use of LangGraph features:
 
-This tool is meant to assist recruiters, not replace them. Review its recommendations before making hiring decisions. Resume text is sent to the selected LLM provider, so upload candidate data only with appropriate permission.
+| LangGraph Concept | Implementation |
+|---|---|
+| StateGraph | Defines the candidate screening workflow |
+| Typed State | Maintains shared workflow state |
+| Nodes | Resume parsing, skill extraction, and evaluation |
+| Parallel Execution | Runs independent analysis tasks concurrently |
+| Conditional Edges | Routes candidates based on review requirements |
+| Interrupts | Pauses execution for recruiter intervention |
+| Checkpointing | Uses in-memory workflow state |
+| Thread IDs | Maintains separate candidate screening workflows |
+| Command Resume | Resumes interrupted workflows after recruiter decisions |
+
+## Limitations and Future Improvements
+
+- Persistent checkpointing using SQLite or another database.
+- More comprehensive evaluation using larger and diverse resume datasets.
+- Improved evidence validation and handling of ambiguous resume information.
+- Authentication and role-based access control for recruiters.
+- Deployment with persistent storage.
+- Screening analytics and reporting dashboard.
+- Automated evaluation of extraction accuracy and candidate ranking quality.
+
+## Disclaimer
+
+This project is an experimental AI-assisted recruitment screening application developed for demonstration and learning purposes.
+
+Its outputs should not be used as the sole basis for real hiring decisions. Recruiters should independently review candidate qualifications and supporting evidence.
 
 ## Author
 
-**Akro**, M.Tech in Data and Computational Science, IIT Jodhpur
+**Krothinyi Medeo**
+
+M.Tech – Data and Computational Science  
+Indian Institute of Technology Jodhpur
+
+[GitHub Repository](https://github.com/Krothinyi/resume-screening-agent)
